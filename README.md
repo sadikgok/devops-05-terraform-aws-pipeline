@@ -12,6 +12,8 @@ Virtualization:  (VMware, VirtualBox)
 IaC:             (Terraform, Ansible, CloudFormation)
 Monitoring:      (Prometheus, Grafana, ELK)
 ```
+---
+
 ![DevOpsTerraform.jpg](devops-terraform/DevOpsTerraform.jpg)
 ---
 
