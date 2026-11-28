@@ -34,24 +34,12 @@ sudo chmod 777 /var/run/docker.sock
 #sonarqube  9000
 docker run -d    --name sonar    -p 9000:9000        --restart unless-stopped      sonarqube:latest
 
-# Bilgisayar acildigida Docker'in uzerinde calisan sonarqube containerlarıni otomatik çalıştırma yapmazsak bizzat calistirmak zorunda kaliriz..
-# docker ps -a
-# docker start SONAR_CONTAINER_ID
-
-#docker run -d
-#  --name sonarqube \
-#  -p 9000:9000 \
-#  --restart unless-stopped \
-#  sonarqube:latest
-
-
 #trivy
 sudo apt-get install wget apt-transport-https gnupg lsb-release  -y
 wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
 echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee -a /etc/apt/sources.list.d/trivy.list
 sudo apt-get update
 sudo apt-get install trivy  -y
-
 
 #curl
 sudo apt install curl
