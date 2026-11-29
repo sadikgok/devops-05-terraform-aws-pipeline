@@ -26,7 +26,7 @@ pipeline {
 
         stage('SCM GitHub') {
             steps {
-                checkout scmGit(branches: [[name: '*/master']], extensions: [], userRemoteConfigs: [[url: 'https://github.com/mimaraslan/devops-05-terraform-aws-pipeline']])
+                checkout scmGit(branches: [[name: '*/master']], extensions: [], userRemoteConfigs: [[url: 'https://github.com/sadikgok/devops-05-terraform-aws-pipeline']])
             }
         }
 
