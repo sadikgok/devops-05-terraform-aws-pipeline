@@ -9,11 +9,11 @@ pipeline {
     environment {
           APP_NAME = "devops-05-terraform-aws-pipeline"
           RELEASE = "1.0.${env.BUILD_NUMBER}"
-          DOCKER_USER = "mimaraslan"
-          DOCKER_PASS = 'ID_TOKEN_DOCKER'
+          DOCKER_USER = "sadikgok"
+          //DOCKER_PASS = 'ID_TOKEN_DOCKER'
           IMAGE_NAME = "${DOCKER_USER}/${APP_NAME}"
           IMAGE_TAG  = "${RELEASE}"
-          SCANNER_HOME = tool "sonar-scanner"
+          //SCANNER_HOME = tool "SonarScanner"
     }
 
     stages {
@@ -46,35 +46,42 @@ pipeline {
 // OK
 
         stage('SonarQube Scan') {
-            steps {
-                script {
-                    def scannerHome = tool 'sonar-scanner'
-                    withSonarQubeEnv('SonarTokenForJenkins') {
-                        sh """
-                        ${scannerHome}/bin/sonar-scanner \
-                        -Dsonar.projectKey=devops-05-terraform-aws-pipeline \
-                        -Dsonar.projectName=devops-05-terraform-aws-pipeline \
-                        -Dsonar.sources=. \
-                        -Dsonar.exclusions=**/node_modules/**
-                        """
-                    }
+    steps {
+        script {
+            def scannerHome = tool 'SonarScanner'
+            withSonarQubeEnv('SonarQube') {
+                withCredentials([string(credentialsId: 'SonarTokenForJenkins', variable: 'SONAR_TOKEN')]) {
+                    sh """
+                    ${scannerHome}/bin/sonar-scanner \
+                    -Dsonar.projectKey=devops-05-terraform-aws-pipeline \
+                    -Dsonar.projectName=devops-05-terraform-aws-pipeline \
+                    -Dsonar.sources=. \
+                    -Dsonar.exclusions=**/node_modules/** \
+                    -Dsonar.token=${SONAR_TOKEN}
+                    """
                 }
             }
         }
+    }
+}
 
 
 
 
 // OK
-/*
-      stage("Quality Gate") {
-            steps {
-                script {
-                    waitForQualityGate abortPipeline: false, credentialsId: 'SonarTokenForJenkins'
+    stage('Quality Gate') {
+        steps {
+            script {
+                timeout(time: 5, unit: 'MINUTES') {
+                    def qualityGate = waitForQualityGate()
+
+                    if (qualityGate.status != 'OK') {
+                        error "Quality Gate failed: ${qualityGate.status}"
+                    }
                 }
             }
         }
-*/
+    }
 
 
 
@@ -111,20 +118,14 @@ pipeline {
 
 // OK
 
-  stage("Docker Build & Push"){
-    environment {
-        DOCKER_API_VERSION = '1.44'
-    }
+    stage('Docker Build & Push') {
     steps {
-        withDockerRegistry([credentialsId: 'dockerhub',  url: 'https://index.docker.io/v1/']) {
-          // TODO SAYACLI TAG EKLE
-          //  sh "docker build  -t  devops-05-terraform-aws-pipeline:SAYAC . "
-          //  sh "docker tag devops-05-terraform-aws-pipeline mimaraslan/devops-05-terraform-aws-pipeline:SAYAC "
-          //  sh "docker push mimaraslan/devops-05-terraform-aws-pipeline:SAYAC "
-
-             sh "docker build  -t  devops-05-terraform-aws-pipeline:latest . "
-             sh "docker tag devops-05-terraform-aws-pipeline mimaraslan/devops-05-terraform-aws-pipeline:latest "
-             sh "docker push mimaraslan/devops-05-terraform-aws-pipeline:latest "
+        withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+            sh '''
+                echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                docker build -t "$DOCKER_USER/my-app:${BUILD_NUMBER}" .
+                docker push "$DOCKER_USER/my-app:${BUILD_NUMBER}"
+            '''
         }
     }
 }
@@ -143,19 +144,19 @@ pipeline {
 
 
 
-        stage('Deploy to Kubernetes'){
-            steps{
-                script{
-                    dir('kubernetes') {
-                      withKubeConfig(caCertificate: '', clusterName: '', contextName: '', credentialsId: 'IdKubernetes', namespace: '', restrictKubeConfigAccess: false, serverUrl: '') {
-                          sh 'kubectl delete --all pods'
-                          sh 'kubectl apply -f deployment.yml'
-                          sh 'kubectl apply -f service.yml'
-                      }
-                    }
-                }
-            }
-        }
+        // stage('Deploy to Kubernetes'){
+        //     steps{
+        //         script{
+        //             dir('kubernetes') {
+        //               withKubeConfig(caCertificate: '', clusterName: '', contextName: '', credentialsId: 'IdKubernetes', namespace: '', restrictKubeConfigAccess: false, serverUrl: '') {
+        //                   //sh 'kubectl delete --all pods'
+        //                   sh 'kubectl apply -f deployment.yml'
+        //                   sh 'kubectl apply -f service.yml'
+        //               }
+        //             }
+        //         }
+        //     }
+        // }
 
 
 
@@ -220,7 +221,7 @@ pipeline {
             body: "Project: ${env.JOB_NAME}<br/>" +
                 "Build Number: ${env.BUILD_NUMBER}<br/>" +
                 "URL: ${env.BUILD_URL}<br/>",
-            to: 'dr.mimaraslan@gmail.com',
+            to: 'sadik.gok@gmail.com',
             attachmentsPattern: 'trivyfs.txt,trivyimage.txt'
         }
     }
