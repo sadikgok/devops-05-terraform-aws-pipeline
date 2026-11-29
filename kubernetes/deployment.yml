@@ -18,7 +18,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
       - name: devops-05-terraform-aws-pipeline
-        image: mimaraslan/devops-05-terraform-aws-pipeline:latest
+        image: sadikgok/devops-05-terraform-aws-pipeline:latest
         imagePullPolicy: "Always"
         resources:
           limits:
