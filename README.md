@@ -159,7 +159,8 @@ jenkins --version
 trivy --version
 sonar-scanner --version
 aws --version
-kubectl version
+kubectl version --client
+sudo systemctl status jenkins --no-pager
 ```
 
 ### Docker Konteyner Yönetimi
